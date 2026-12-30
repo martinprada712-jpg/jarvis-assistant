@@ -56,6 +56,9 @@ const server = http.createServer((req, res) => {
   req.on("end", async () => {
     try {
       const data = JSON.parse(body || "{}");
+      const message = typeof data.message === "string"
+  ? data.message.trim()
+  : "";
       const history = Array.isArray(data.history)
   ? data.history.slice(-12).filter(item =>
       item &&

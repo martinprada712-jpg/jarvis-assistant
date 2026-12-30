@@ -56,9 +56,14 @@ const server = http.createServer((req, res) => {
   req.on("end", async () => {
     try {
       const data = JSON.parse(body || "{}");
-      const message = typeof data.message === "string"
-        ? data.message.trim()
-        : "";
+      const history = Array.isArray(data.history)
+  ? data.history.slice(-12).filter(item =>
+      item &&
+      ["user", "assistant"].includes(item.role) &&
+      typeof item.content === "string" &&
+      item.content.length <= 1000
+    )
+  : [];
 
       if (!message || message.length > 1000) {
         return send(res, 400, {
@@ -81,7 +86,7 @@ const server = http.createServer((req, res) => {
               "respetuoso y prudente. Habla en español, con un " +
               "tono formal, sereno y conciso, inspirado en un " +
               "asistente tecnológico británico.",
-            input: message,
+            input: history.length ? history : message,
             max_output_tokens: 350
           }),
           signal: AbortSignal.timeout(25000)
